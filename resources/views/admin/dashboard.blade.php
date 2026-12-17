@@ -116,7 +116,7 @@
                             <div class="text-muted mt-1" style="font-size: 0.78rem;">{{ Str::limit($log->note, 70) }}</div>
                         </div>
                     @empty
-                        <div class="text-center text-muted small py-4">Belum ada aktivitas status.</div>
+                        <div class="text-center text-muted small py-4">Belum ada aktivitas status. </div>
                     @endforelse
                 </div>
             </div>

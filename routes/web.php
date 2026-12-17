@@ -1,14 +1,11 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminAuthController;
-use App\Http\Controllers\Organizer\OrganizerAuthController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PublicReportController;
 use App\Http\Controllers\Visitor\BookmarkController;
 use App\Http\Controllers\Visitor\VisitorAuthController;
 use App\Http\Controllers\Visitor\VisitorProfileController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // ====================================================
@@ -17,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kegiatan', [EventController::class, 'index'])->name('events.index');
 Route::get('/kegiatan/{slug}', [EventController::class, 'show'])->name('events.show');
+// Webhook Callback Resmi Midtrans (Tanpa CSRF & Auth)
+Route::post('/midtrans/webhook', [\App\Http\Controllers\Public\MidtransWebhookController::class, 'handle'])->name('midtrans.webhook');
 
 // ====================================================
 // 2. AUTHENTICATION & PROTECTED ROUTES: VISITOR
@@ -73,8 +72,11 @@ Route::prefix('penyelenggara')->name('organizer.')->group(function () {
             ->parameters(['kegiatan' => 'event'])
             ->names('events');
 
-        // Placeholder Pembayaran Midtrans (Diaktifkan penuh di Tahap 9)
-        Route::get('/pembayaran/{event}', fn (\App\Models\Event $event) => redirect()->route('organizer.events.show', $event)->with('warning', 'Integrasi pembayaran Midtrans akan diaktifkan pada Tahap 9.'))->name('transactions.pay');
+        // Pembayaran Biaya Publikasi Midtrans
+        Route::get('/pembayaran/{event}', [\App\Http\Controllers\Organizer\OrganizerTransactionController::class, 'pay'])->name('transactions.pay');
+        Route::get('/pembayaran/{event}/cek-status', [\App\Http\Controllers\Organizer\OrganizerTransactionController::class, 'checkStatus'])->name('transactions.check');
+        Route::get('/pembayaran/{event}/cek-status-json', [\App\Http\Controllers\Organizer\OrganizerTransactionController::class, 'checkStatusJson'])->name('transactions.check-json');
+        Route::post('/pembayaran/{event}/simulasi-lunas', [\App\Http\Controllers\Organizer\OrganizerTransactionController::class, 'simulateSettlement'])->name('transactions.simulate');
     });
 });
 

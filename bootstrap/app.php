@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Pengecualian CSRF untuk Webhook Midtrans)
+        $middleware->validateCsrfTokens(except: [
+            'midtrans/webhook',
+        ]);
+
         // Pengalihan ketika pengguna belum login mencoba mengakses rute terproteksi
         $middleware->redirectGuestsTo(function (Request $request) {
             if ($request->is('admin') || $request->is('admin/*')) {
@@ -25,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return route('visitor.login');
         });
+
 
         // Pengalihan ketika pengguna yang sudah login mencoba mengakses halaman login/register
         $middleware->redirectUsersTo(function (Request $request) {
